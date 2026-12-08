@@ -1,3 +1,6 @@
+bits 64
+default rel
+
 extern printf
 
 extern InitWindow
@@ -263,7 +266,10 @@ getLevelBlock:
         mov eax, esi
         mov rdx, 0
         mul dword [GAME_LEVEL_SIZE]
-        mov dl, byte [GAME_LEVEL + edi + eax]
+        lea r11, GAME_LEVEL
+        add eax, edi
+        add rax, r11
+        mov dl, byte [rax]
         ret
 
 ; const float rotation
@@ -748,32 +754,32 @@ main:
 
         mov edi, dword [WINDOW_WIDTH]
         mov esi, dword [WINDOW_HEIGHT]
-        mov rdx, WINDOW_TITLE
-        call InitWindow
+        lea rdx, WINDOW_TITLE
+        CALL_C InitWindow
 
-        call ToggleFullscreen
+        CALL_C ToggleFullscreen
 
         .loop_render:
                 
-                call WindowShouldClose
+                CALL_C WindowShouldClose
                 or dl, byte [gameShouldQuit]
                 cmp rax, TRUE
                 je .terminate
 
                 call input
 
-                call BeginDrawing
+                CALL_C BeginDrawing
 
                 mov edi, dword [COLOR_BACKGROUND]
-                call ClearBackground
+                CALL_C ClearBackground
                 
                 call renderLevel
 
-                call EndDrawing
+                CALL_C EndDrawing
                 jmp .loop_render
 
         .terminate:
-        call CloseWindow
+        CALL_C CloseWindow
 
         .finish:
         pop rbp
